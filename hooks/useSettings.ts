@@ -6,7 +6,8 @@ export interface GameSettings {
   gridSize: number;
   sequenceSpeed: 'slow' | 'normal' | 'fast';
   soundEnabled: boolean;
-  colorTheme: 'cyan' | 'purple' | 'pink' | 'green';
+  colorTheme: 'cyan' | 'purple' | 'pink' | 'green' | 'custom';
+  customColor: string;
 }
 
 const DEFAULT_SETTINGS: GameSettings = {
@@ -14,9 +15,18 @@ const DEFAULT_SETTINGS: GameSettings = {
   sequenceSpeed: 'normal',
   soundEnabled: true,
   colorTheme: 'cyan',
+  customColor: '#ff6b35',
 };
 
 const STORAGE_KEY = 'sequence-memory-settings';
+
+// Preset colors for themes
+const THEME_COLORS: Record<string, string> = {
+  cyan: '#22d3ee',
+  purple: '#a855f7',
+  pink: '#ec4899',
+  green: '#22c55e',
+};
 
 export function useSettings() {
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
@@ -67,14 +77,20 @@ export function useSettings() {
   }, [settings.sequenceSpeed]);
 
   const getHighlightColor = useCallback((): string => {
-    switch (settings.colorTheme) {
-      case 'cyan': return '#22d3ee';
-      case 'purple': return '#a855f7';
-      case 'pink': return '#ec4899';
-      case 'green': return '#22c55e';
-      default: return '#22d3ee';
+    if (settings.colorTheme === 'custom') {
+      return settings.customColor;
     }
-  }, [settings.colorTheme]);
+    return THEME_COLORS[settings.colorTheme] || THEME_COLORS.cyan;
+  }, [settings.colorTheme, settings.customColor]);
+
+  const getSpeedLabel = useCallback((): string => {
+    switch (settings.sequenceSpeed) {
+      case 'slow': return 'Slow';
+      case 'normal': return 'Normal';
+      case 'fast': return 'Fast';
+      default: return 'Normal';
+    }
+  }, [settings.sequenceSpeed]);
 
   return {
     settings,
@@ -83,5 +99,6 @@ export function useSettings() {
     resetSettings,
     getSpeedMs,
     getHighlightColor,
+    getSpeedLabel,
   };
 }

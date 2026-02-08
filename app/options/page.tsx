@@ -1,10 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useSettings } from '@/hooks/useSettings';
 
 export default function OptionsPage() {
+  const router = useRouter();
   const { settings, isLoaded, updateSettings, resetSettings } = useSettings();
+
+  const handleSave = () => {
+    router.push('/');
+  };
 
   if (!isLoaded) {
     return (
@@ -73,16 +79,17 @@ export default function OptionsPage() {
               <label className="block text-white/80 font-medium">
                 Button Color
               </label>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-5 gap-3">
                 {[
                   { value: 'cyan', color: '#22d3ee', label: 'Cyan' },
                   { value: 'purple', color: '#a855f7', label: 'Purple' },
                   { value: 'pink', color: '#ec4899', label: 'Pink' },
                   { value: 'green', color: '#22c55e', label: 'Green' },
+                  { value: 'custom', color: settings.customColor, label: 'Custom' },
                 ].map((theme) => (
                   <button
                     key={theme.value}
-                    onClick={() => updateSettings({ colorTheme: theme.value as 'cyan' | 'purple' | 'pink' | 'green' })}
+                    onClick={() => updateSettings({ colorTheme: theme.value as 'cyan' | 'purple' | 'pink' | 'green' | 'custom' })}
                     className={`aspect-square rounded-xl transition-all ${
                       settings.colorTheme === theme.value
                         ? 'ring-2 ring-white ring-offset-2 ring-offset-transparent scale-110'
@@ -93,6 +100,20 @@ export default function OptionsPage() {
                   />
                 ))}
               </div>
+              
+              {/* Custom color picker */}
+              {settings.colorTheme === 'custom' && (
+                <div className="mt-3 flex items-center gap-3">
+                  <label className="text-white/60 text-sm">Custom Color:</label>
+                  <input
+                    type="color"
+                    value={settings.customColor}
+                    onChange={(e) => updateSettings({ customColor: e.target.value })}
+                    className="w-12 h-10 rounded-lg cursor-pointer border-2 border-white/20 bg-transparent"
+                  />
+                  <span className="text-white/40 text-sm font-mono">{settings.customColor}</span>
+                </div>
+              )}
             </div>
 
             {/* Sound Toggle */}
@@ -107,8 +128,14 @@ export default function OptionsPage() {
               />
             </div>
 
-            {/* Reset Button */}
-            <div className="pt-4 border-t border-white/10">
+            {/* Save and Reset Buttons */}
+            <div className="pt-4 border-t border-white/10 space-y-3">
+              <button
+                onClick={handleSave}
+                className="btn-primary w-full py-3"
+              >
+                Save & Return
+              </button>
               <button
                 onClick={resetSettings}
                 className="glass-button w-full py-3 text-white/60 hover:text-white text-sm"

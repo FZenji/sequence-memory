@@ -9,17 +9,10 @@ export default function Home() {
       <div className="orb orb-3" />
 
       {/* Content */}
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4">
-        {/* Navigation */}
-        <nav className="absolute top-0 left-0 right-0 p-6 flex justify-end">
-          <Link href="/options" className="nav-link text-lg">
-            Options
-          </Link>
-        </nav>
-
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8">
         {/* Hero */}
-        <div className="glass-card p-8 md:p-12 max-w-lg w-full text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+        <div className="glass-card p-6 md:p-12 max-w-lg w-full text-center">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 pb-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent leading-tight">
             Sequence
           </h1>
           <p className="text-xl md:text-2xl text-white/60 mb-2">Memory Game</p>
@@ -27,13 +20,21 @@ export default function Home() {
             Watch the pattern, repeat the sequence. How far can you go?
           </p>
 
-          <Link href="/game">
-            <button className="btn-primary text-lg px-8 py-4 w-full md:w-auto">
-              Start Game
-            </button>
-          </Link>
+          {/* Buttons stacked: Start Game then Options */}
+          <div className="flex flex-col gap-3 mb-8">
+            <Link href="/game">
+              <button className="btn-primary text-lg px-8 py-4 w-full">
+                Start Game
+              </button>
+            </Link>
+            <Link href="/options">
+              <button className="glass-button px-6 py-3 w-full text-white/80 hover:text-white">
+                Options
+              </button>
+            </Link>
+          </div>
 
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="pt-6 border-t border-white/10">
             <h3 className="text-white/60 font-medium mb-3">How to Play</h3>
             <ol className="text-white/40 text-sm space-y-2 text-left max-w-xs mx-auto">
               <li className="flex gap-2">
@@ -57,7 +58,7 @@ export default function Home() {
         </div>
 
         {/* Footer */}
-        <footer className="absolute bottom-0 left-0 right-0 p-6 text-center text-white/30 text-sm">
+        <footer className="mt-8 text-center text-white/30 text-sm">
           Built with Next.js
         </footer>
       </div>

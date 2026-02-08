@@ -14,17 +14,96 @@ export interface GameState {
   countdownValue: number;
 }
 
-const HIGH_SCORE_KEY = 'sequence-memory-highscore';
+// High scores are stored per grid size
+const getHighScoreKey = (gridSize: number) => `sequence-memory-highscore-${gridSize}x${gridSize}`;
 
 interface UseGameStateOptions {
   gridSize: number;
   speedMs: number;
+  soundEnabled: boolean;
+  highlightColor: string;
   onSequenceComplete?: () => void;
   onGameOver?: (score: number) => void;
 }
 
+// Audio context for generating tones
+let audioContext: AudioContext | null = null;
+
+function getAudioContext(): AudioContext {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+  }
+  return audioContext;
+}
+
+// Generate a tone for a button (each button has a unique frequency)
+function playTone(buttonIndex: number, gridSize: number, highlightColor: string) {
+  try {
+    const ctx = getAudioContext();
+    
+    // Resume audio context if suspended (required for some browsers)
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    // Calculate frequency based on button index (pentatonic scale for pleasant sounds)
+    const baseFreq = 261.63; // C4
+    const pentatonicRatios = [1, 1.125, 1.25, 1.5, 1.667, 2, 2.25, 2.5, 3]; // Extended pentatonic
+    const totalButtons = gridSize * gridSize;
+    const ratioIndex = Math.floor((buttonIndex / totalButtons) * pentatonicRatios.length);
+    const frequency = baseFreq * pentatonicRatios[Math.min(ratioIndex, pentatonicRatios.length - 1)];
+
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+
+    // Envelope for a nice sound
+    gainNode.gain.setValueAtTime(0, ctx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.3);
+  } catch (error) {
+    console.error('Error playing tone:', error);
+  }
+}
+
+function playErrorTone() {
+  try {
+    const ctx = getAudioContext();
+    
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    oscillator.type = 'sawtooth';
+    oscillator.frequency.setValueAtTime(150, ctx.currentTime);
+    oscillator.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
+
+    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.4);
+  } catch (error) {
+    console.error('Error playing error tone:', error);
+  }
+}
+
 export function useGameState(options: UseGameStateOptions) {
-  const { gridSize, speedMs, onSequenceComplete, onGameOver } = options;
+  const { gridSize, speedMs, soundEnabled, highlightColor, onSequenceComplete, onGameOver } = options;
   const totalButtons = gridSize * gridSize;
 
   const [state, setState] = useState<GameState>({
@@ -39,21 +118,31 @@ export function useGameState(options: UseGameStateOptions) {
 
   const showingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const currentGridSizeRef = useRef(gridSize);
 
-  // Load high score on mount
+  // Update grid size ref when it changes
+  useEffect(() => {
+    currentGridSizeRef.current = gridSize;
+  }, [gridSize]);
+
+  // Load high score on mount and when grid size changes
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(HIGH_SCORE_KEY);
+      const key = getHighScoreKey(gridSize);
+      const stored = localStorage.getItem(key);
       if (stored) {
         setState(prev => ({ ...prev, highScore: parseInt(stored, 10) || 0 }));
+      } else {
+        setState(prev => ({ ...prev, highScore: 0 }));
       }
     }
-  }, []);
+  }, [gridSize]);
 
   // Save high score when it changes
-  const saveHighScore = useCallback((score: number) => {
+  const saveHighScore = useCallback((score: number, forGridSize: number) => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(HIGH_SCORE_KEY, score.toString());
+      const key = getHighScoreKey(forGridSize);
+      localStorage.setItem(key, score.toString());
     }
   }, []);
 
@@ -87,8 +176,13 @@ export function useGameState(options: UseGameStateOptions) {
       return;
     }
 
-    // Highlight current button
-    setState(prev => ({ ...prev, highlightedButton: sequence[index] }));
+    // Highlight current button and play sound
+    const buttonIndex = sequence[index];
+    setState(prev => ({ ...prev, highlightedButton: buttonIndex }));
+    
+    if (soundEnabled) {
+      playTone(buttonIndex, currentGridSizeRef.current, highlightColor);
+    }
 
     // Wait, then clear highlight
     showingTimeoutRef.current = setTimeout(() => {
@@ -99,7 +193,7 @@ export function useGameState(options: UseGameStateOptions) {
         showSequence(sequence, index + 1);
       }, speedMs * 0.3);
     }, speedMs);
-  }, [speedMs, onSequenceComplete]);
+  }, [speedMs, soundEnabled, highlightColor, onSequenceComplete]);
 
   // Start a new round (add to sequence and show it)
   const startNewRound = useCallback((currentSequence: number[]) => {
@@ -154,17 +248,27 @@ export function useGameState(options: UseGameStateOptions) {
   const handleButtonPress = useCallback((buttonIndex: number) => {
     if (state.phase !== 'input') return;
 
+    // Play sound for user press
+    if (soundEnabled) {
+      playTone(buttonIndex, currentGridSizeRef.current, highlightColor);
+    }
+
     const newUserInput = [...state.userInput, buttonIndex];
     const expectedIndex = state.userInput.length;
     const expectedButton = state.sequence[expectedIndex];
 
     if (buttonIndex !== expectedButton) {
       // Wrong button - game over
+      if (soundEnabled) {
+        setTimeout(() => playErrorTone(), 100);
+      }
+      
       const finalScore = state.score;
+      const currentGridSize = currentGridSizeRef.current;
       const newHighScore = Math.max(finalScore, state.highScore);
 
       if (newHighScore > state.highScore) {
-        saveHighScore(newHighScore);
+        saveHighScore(newHighScore, currentGridSize);
       }
 
       setState(prev => ({
@@ -198,7 +302,7 @@ export function useGameState(options: UseGameStateOptions) {
         userInput: newUserInput,
       }));
     }
-  }, [state.phase, state.userInput, state.sequence, state.score, state.highScore, saveHighScore, startNewRound, onGameOver]);
+  }, [state.phase, state.userInput, state.sequence, state.score, state.highScore, soundEnabled, highlightColor, saveHighScore, startNewRound, onGameOver]);
 
   // Reset to idle state
   const resetGame = useCallback(() => {

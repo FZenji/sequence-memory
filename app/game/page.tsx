@@ -11,7 +11,7 @@ import Link from 'next/link';
 
 export default function GamePage() {
   const router = useRouter();
-  const { settings, isLoaded, getSpeedMs, getHighlightColor } = useSettings();
+  const { settings, isLoaded, getSpeedMs, getHighlightColor, getSpeedLabel } = useSettings();
   const [showCountdown, setShowCountdown] = useState(true);
   const [gameStarted, setGameStarted] = useState(false);
 
@@ -26,6 +26,8 @@ export default function GamePage() {
   } = useGameState({
     gridSize: settings.gridSize,
     speedMs: getSpeedMs(),
+    soundEnabled: settings.soundEnabled,
+    highlightColor: getHighlightColor(),
   });
 
   // Start countdown when navigating to game
@@ -73,31 +75,31 @@ export default function GamePage() {
       <div className="orb orb-3" />
 
       {/* Navigation */}
-      <nav className="absolute top-0 left-0 right-0 p-4 md:p-6 flex justify-between items-center z-20">
-        <Link href="/" className="nav-link text-lg">
+      <nav className="absolute top-0 left-0 right-0 p-3 md:p-6 flex justify-between items-center z-20">
+        <Link href="/" className="nav-link text-base md:text-lg">
           ← Back
         </Link>
-        <div className="glass-card px-4 py-2 text-center">
-          <span className="text-white/60 text-sm">Score</span>
-          <span className="score-display ml-2 text-2xl">{score}</span>
+        <div className="glass-card px-3 py-1.5 md:px-4 md:py-2 text-center">
+          <span className="text-white/60 text-xs md:text-sm">Score</span>
+          <span className="score-display ml-2 text-xl md:text-2xl">{score}</span>
         </div>
       </nav>
 
       {/* Game content */}
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 pt-20 pb-8">
-        <div className="glass-card p-6 md:p-10 w-full max-w-md">
-          <div className="text-center mb-6">
-            <h2 className="text-xl text-white/60 mb-1">
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-3 md:px-4 pt-16 md:pt-20 pb-4 md:pb-8">
+        <div className="glass-card p-4 md:p-8 w-full max-w-sm md:max-w-md">
+          {/* Fixed height header area to prevent grid movement */}
+          <div className="text-center mb-4 md:mb-6 h-14 md:h-16 flex flex-col justify-center">
+            <h2 className="text-lg md:text-xl text-white/60 mb-1">
               {phase === 'showing' && 'Watch carefully...'}
               {phase === 'input' && 'Your turn!'}
               {phase === 'idle' && 'Get Ready'}
               {phase === 'countdown' && 'Starting...'}
             </h2>
-            {phase === 'input' && (
-              <p className="text-white/40 text-sm">
-                Sequence length: {score + 1}
-              </p>
-            )}
+            {/* Always reserve space for sequence length */}
+            <p className="text-white/40 text-xs md:text-sm h-4 md:h-5">
+              {phase === 'input' ? `Sequence length: ${score + 1}` : '\u00A0'}
+            </p>
           </div>
 
           <GameGrid
@@ -108,9 +110,13 @@ export default function GamePage() {
             highlightColor={getHighlightColor()}
           />
 
-          <div className="mt-6 text-center">
-            <p className="text-white/30 text-sm">
-              High Score: {highScore}
+          {/* Settings info and high score */}
+          <div className="mt-4 md:mt-6 text-center space-y-1">
+            <p className="text-white/30 text-xs md:text-sm">
+              High Score ({settings.gridSize}×{settings.gridSize}): {highScore}
+            </p>
+            <p className="text-white/20 text-xs">
+              {settings.gridSize}×{settings.gridSize} Grid • {getSpeedLabel()} Speed
             </p>
           </div>
         </div>
@@ -127,6 +133,7 @@ export default function GamePage() {
           isNewHighScore={isNewHighScore}
           onPlayAgain={handlePlayAgain}
           onMainMenu={handleMainMenu}
+          gridSize={settings.gridSize}
         />
       )}
     </main>
