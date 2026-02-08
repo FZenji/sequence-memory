@@ -17,22 +17,6 @@ Developed by **Henry Tolenaar**.
 - **High Score Tracking**: Separate persistence for each grid size.
 - **Mobile Responsive**: Fully optimized for touch and desktop.
 
-## 🚀 Getting Started
-
-First, install the dependencies:
-
-```bash
-npm install
-```
-
-Then, run the development server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
 ## 🛠 Tech Stack
 
 - **Framework**: [Next.js](https://nextjs.org) (App Router)
@@ -40,12 +24,6 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - **Language**: [TypeScript](https://www.typescriptlang.org)
 - **Audio**: Web Audio API (Dynamic Oscillators)
 - **Deployment**: Optimized for [Vercel](https://vercel.com)
-
-## 📦 Deployment on Vercel
-
-1. Push your code to a GitHub repository.
-2. Import the project in the [Vercel Dashboard](https://vercel.com/new).
-3. Vercel will auto-detect Next.js and deploy the static build.
 
 ## 📄 License
 
