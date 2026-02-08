@@ -81,6 +81,17 @@ export default function GameGrid({
             onClick={() => onButtonPress(index)}
             aria-label={`Button ${index + 1}`}
           >
+            {/* Inner radial glow overlay */}
+            {isHighlighted && (
+              <span 
+                className="absolute inset-0 rounded-xl"
+                style={{
+                  background: `radial-gradient(circle at center, ${highlightColor}, transparent 70%)`,
+                  opacity: 0.8,
+                }}
+              />
+            )}
+            {/* Ping animation */}
             {isHighlighted && (
               <span className="absolute inset-0 flex items-center justify-center">
                 <span

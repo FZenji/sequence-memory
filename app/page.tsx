@@ -59,7 +59,7 @@ export default function Home() {
 
         {/* Footer */}
         <footer className="mt-8 text-center text-white/30 text-sm">
-          Built with Next.js
+          Developed by Henry Tolenaar
         </footer>
       </div>
     </main>

@@ -144,18 +144,7 @@ body {
   overflow: hidden;
 }
 
-.grid-button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, var(--button-highlight), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.grid-button.highlight::after {
-  opacity: 1;
-}
+/* Grid button glow handled via inline styles for dynamic color theming */
 
 .grid-button:not(:disabled):hover {
   background: var(--button-hover);
