@@ -89,7 +89,7 @@ function playErrorTone() {
     oscillator.frequency.setValueAtTime(150, ctx.currentTime);
     oscillator.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
 
-    gainNode.gain.setValueAtTime(0.15, ctx.currentTime);
+    gainNode.gain.setValueAtTime(0.05, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
 
     oscillator.connect(gainNode);
